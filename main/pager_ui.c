@@ -70,6 +70,8 @@ static lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, uint32_t bg, 
 }
 
 // 创建标签。w>0 时固定宽度并按 mode 换行/省略；w<=0 时宽度随内容。
+// LVGL 的 DOTS 模式在高度为 LV_SIZE_CONTENT 时会折行撑高而不会加省略号，
+// 因此限定为单行字体高度（line_height），避免长文本换行与下方条目重叠。
 static lv_obj_t *text(lv_obj_t *parent, const lv_font_t *font, uint32_t color, const char *s,
                       int x, int y, int w, lv_label_long_mode_t mode)
 {
@@ -79,6 +81,7 @@ static lv_obj_t *text(lv_obj_t *parent, const lv_font_t *font, uint32_t color, c
     lv_obj_set_style_text_line_space(l, 2, 0);
     lv_label_set_long_mode(l, mode);
     if (w > 0) lv_obj_set_width(l, w);
+    if (mode == LV_LABEL_LONG_MODE_DOTS) lv_obj_set_height(l, lv_font_get_line_height(font));
     lv_label_set_text(l, s ? s : "");
     lv_obj_set_pos(l, x, y);
     return l;
@@ -486,8 +489,7 @@ static void render_voice(pager_app_t *app)
     pill(s_body, PAD, 2, app->voice_thread_ctx ? C_GREEN : C_BLUE, C_DARK_TXT,
          app->voice_thread_ctx ? "语音回复" : "语音回答");
     if (it) {
-        lv_obj_t *t = text(s_body, BODY_FONT, C_DIM, it->title, PAD, 32, W - 2 * PAD, DOTS);
-        lv_obj_set_height(t, 20);
+        text(s_body, BODY_FONT, C_DIM, it->title, PAD, 32, W - 2 * PAD, DOTS);
     }
     switch (app->voice) {
     case PAGER_VOICE_RECORDING: {

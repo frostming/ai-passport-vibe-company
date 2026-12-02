@@ -159,6 +159,14 @@ class PagerContractsTest(unittest.TestCase):
         self.assertRegex(app_h, r"PAGER_DIM_AFTER_MS\s+30000")
         self.assertRegex(app_h, r"PAGER_OFF_AFTER_MS\s+120000")
 
+    def test_dots_labels_clamp_height_to_single_line(self) -> None:
+        # LVGL's LV_LABEL_LONG_MODE_DOTS wraps onto multiple lines when height is
+        # LV_SIZE_CONTENT; text() must clamp DOTS labels to the font's line height
+        # so adjacent rows (e.g. home "recent" history) never overlap.
+        body = strip_comments(function_body(read("pager_ui.c"), "text"))
+        self.assertIn("LV_LABEL_LONG_MODE_DOTS", body)
+        self.assertIn("lv_obj_set_height(l, lv_font_get_line_height(font))", body)
+
     def test_protocol_constants_match_contract(self) -> None:
         proto = read("pager_proto.h")
         self.assertRegex(proto, r"PAGER_PROTO_VERSION\s+2")
