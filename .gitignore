@@ -1,0 +1,17 @@
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+.vscode/
+.idea/
+
+# Alma Pager: font source downloaded by tools/pager_fonts.py (pinned URL + SHA-256,
+# 8 MB); the generated assets/fonts/pager_font_*.c files are committed instead.
+/assets/fonts/src/
+
+# Generated repository-local links; canonical skill sources live in skills/.
+/.agents/skills/passport-develop
+/.agents/skills/passport-setup
+/.agents/skills/passport-build
+/.agents/skills/passport-device-test
+/.agents/skills/passport-debug
