@@ -22,7 +22,7 @@ static size_t frame(int16_t predictor, uint8_t index, const uint8_t *codes, size
     out[1] = (uint8_t)((uint16_t)predictor >> 8);
     out[2] = index;
     out[3] = 0;
-    memcpy(out + 4, codes, n);
+    if (n > 0) memcpy(out + 4, codes, n);
     return 4 + n;
 }
 

@@ -113,16 +113,25 @@ test('buildHelper explains a missing swiftc and a compile error', async () => {
   assert.deepEqual(fs.readdirSync(cacheDir).filter((f) => f.startsWith('AlmaPagerBLE-')), []);
 });
 
-const hasSwiftc = (() => {
-  try {
-    execFileSync('swiftc', ['--version'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-})();
+const isMacOS = process.platform === 'darwin';
+const hasSwiftc =
+  isMacOS &&
+  (() => {
+    try {
+      execFileSync('swiftc', ['--version'], { stdio: 'ignore' });
+      return true;
+    } catch {
+      return false;
+    }
+  })();
 
-test('the Swift helper compiles and passes its self-test (no Bluetooth access)', { skip: !hasSwiftc && 'swiftc not installed', timeout: 300_000 }, async () => {
+test(
+  'the Swift helper compiles and passes its self-test (no Bluetooth access)',
+  {
+    skip: !isMacOS ? 'CoreBluetooth helper requires macOS' : !hasSwiftc && 'swiftc not installed',
+    timeout: 300_000,
+  },
+  async () => {
   const cacheDir = path.join(dir, 'swift');
   const { bin, built } = await buildHelper({ cacheDir });
   assert.equal(built, true);
